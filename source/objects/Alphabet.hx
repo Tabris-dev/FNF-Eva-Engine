@@ -284,9 +284,14 @@ class AlphaCharacter extends FlxSprite
 		cachedAlphabetFrames = null;
 	}
 
+	static function isValidFrames(f:FlxAtlasFrames):Bool
+	{
+		return f != null && f.frames != null && f.frames.length > 0;
+	}
+
 	public static function getAlphabetFrames(request:String = 'alphabet'):FlxAtlasFrames
 	{
-		if (cachedAlphabetFrames != null && cachedAlphabetRequest == request)
+		if (isValidFrames(cachedAlphabetFrames) && cachedAlphabetRequest == request)
 			return cachedAlphabetFrames;
 
 		var atlasPath:String = Paths.getPath('images/$request.xml', TEXT);
@@ -304,7 +309,7 @@ class AlphaCharacter extends FlxSprite
 			loadedFrames = null;
 		}
 
-		if (loadedFrames == null)
+		if (!isValidFrames(loadedFrames))
 			return getSharedAlphabetFrames();
 
 		cachedAlphabetRequest = request;
@@ -370,17 +375,33 @@ class AlphaCharacter extends FlxSprite
 
 	static function getSharedAlphabetFrames():FlxAtlasFrames
 	{
-		if (cachedAlphabetFrames != null && cachedAlphabetRequest == 'assets/shared/images/alphabet')
+		if (isValidFrames(cachedAlphabetFrames) && cachedAlphabetRequest == 'assets/shared/images/alphabet')
 			return cachedAlphabetFrames;
 
-		var imagePath:String = Paths.getSharedPath('images/alphabet.png');
-		var xmlPath:String = Paths.getSharedPath('images/alphabet.xml');
-		var bitmap = AssetLoader.loadBitmap(imagePath);
-		var graphic = Paths.cacheBitmap(imagePath, null, bitmap);
-		var xml:String = Paths.stripBOM(AssetLoader.loadText(xmlPath));
-		cachedAlphabetRequest = 'assets/shared/images/alphabet';
-		cachedAlphabetFrames = FlxAtlasFrames.fromSparrow(graphic, xml);
-		return cachedAlphabetFrames;
+		try
+		{
+			var imagePath:String = Paths.getSharedPath('images/alphabet.png');
+			var xmlPath:String = Paths.getSharedPath('images/alphabet.xml');
+			var bitmap = AssetLoader.loadBitmap(imagePath);
+			if (bitmap == null)
+				return null;
+			var graphic = Paths.cacheBitmap(imagePath, null, bitmap);
+			if (graphic == null)
+				return null;
+			var xml:String = Paths.stripBOM(AssetLoader.loadText(xmlPath));
+			if (xml == null || xml.length == 0)
+				return null;
+			var f:FlxAtlasFrames = FlxAtlasFrames.fromSparrow(graphic, xml);
+			if (!isValidFrames(f))
+				return null;
+			cachedAlphabetRequest = 'assets/shared/images/alphabet';
+			cachedAlphabetFrames = f;
+			return cachedAlphabetFrames;
+		}
+		catch (e:Dynamic)
+		{
+			return null;
+		}
 	}
 
 	static function loadSharedAlphabetData():Void
@@ -440,8 +461,10 @@ class AlphaCharacter extends FlxSprite
 	{
 		super(x, y);
 		var f:FlxAtlasFrames = getAlphabetFrames('alphabet');
-		if (f != null)
+		if (isValidFrames(f))
 			frames = f;
+		else
+			makeGraphic(1, 1, 0x00000000);
 		antialiasing = ClientPrefs.data.antialiasing;
 	}
 
@@ -463,7 +486,8 @@ class AlphaCharacter extends FlxSprite
 		if (character != null)
 		{
 			this.character = character;
-			if (!allLetters.exists(character.toLowerCase()))
+			var targetFrames:FlxAtlasFrames = getAlphabetFrames('alphabet');
+			if (!isValidFrames(targetFrames) || (allLetters != null && !allLetters.exists(character.toLowerCase())))
 			{
 				var font:String = fallbackFont != null ? fallbackFont : Language.getFontForText(character);
 				var cacheKey:String = 'alphabet-glyph:$font:$character:$bold';
@@ -482,14 +506,13 @@ class AlphaCharacter extends FlxSprite
 				updateHitbox();
 				return;
 			}
-			var targetFrames:FlxAtlasFrames = getAlphabetFrames('alphabet');
-			if (targetFrames != null && frames != targetFrames)
+			if (frames != targetFrames)
 				frames = targetFrames;
 			curLetter = null;
 			var lowercase:String = this.character.toLowerCase();
-			if (allLetters.exists(lowercase))
+			if (allLetters != null && allLetters.exists(lowercase))
 				curLetter = allLetters.get(lowercase);
-			else
+			else if (allLetters != null)
 				curLetter = allLetters.get('?');
 
 			var postfix:String = '';
@@ -540,7 +563,7 @@ class AlphaCharacter extends FlxSprite
 		if (frames == null)
 		{
 			image = name;
-			if (targetFrames != null)
+			if (isValidFrames(targetFrames))
 				frames = targetFrames;
 			return name;
 		}
@@ -551,7 +574,7 @@ class AlphaCharacter extends FlxSprite
 			lastAnim = animation.name;
 		}
 		image = name;
-		if (targetFrames != null)
+		if (isValidFrames(targetFrames))
 			frames = targetFrames;
 		if (parent != null)
 		{
@@ -560,7 +583,7 @@ class AlphaCharacter extends FlxSprite
 		}
 		alignOffset = 0;
 
-		if (lastAnim != null)
+		if (lastAnim != null && animation != null)
 		{
 			animation.addByPrefix(lastAnim, lastAnim, 24);
 			animation.play(lastAnim, true);
@@ -572,7 +595,7 @@ class AlphaCharacter extends FlxSprite
 
 	public function updateLetterOffset()
 	{
-		if (animation.curAnim == null)
+		if (animation == null || animation.curAnim == null)
 		{
 			return;
 		}
