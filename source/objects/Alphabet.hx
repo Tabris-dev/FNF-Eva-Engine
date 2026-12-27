@@ -29,7 +29,7 @@ class Alphabet extends FlxSpriteGroup
 	public var rows:Int = 0;
 
 	public var distancePerItem:FlxPoint = new FlxPoint(20, 120);
-	public var startPosition:FlxPoint = new FlxPoint(0, 0); // for the calculations
+	public var startPosition:FlxPoint = new FlxPoint(0, 0);
 
 	public function new(x:Float, y:Float, text:String = "", ?bold:Bool = true)
 	{
@@ -263,15 +263,6 @@ class Alphabet extends FlxSpriteGroup
 	}
 }
 
-///////////////////////////////////////////
-// ALPHABET LETTERS, SYMBOLS AND NUMBERS //
-///////////////////////////////////////////
-
-/*enum LetterType
-	{
-	ALPHABET;
-	NUMBER_OR_SYMBOL;
-}*/
 typedef Letter =
 {
 	?anim:Null<String>,
@@ -281,9 +272,6 @@ typedef Letter =
 
 class AlphaCharacter extends FlxSprite
 {
-	// public static var alphabet:String = "abcdefghijklmnopqrstuvwxyz";
-	// public static var numbers:String = "1234567890";
-	// public static var symbols:String = "|~#$%()*+-:;<=>@[]^_.,'!?";
 	public var image(default, set):String;
 
 	public static var allLetters:Map<String, Null<Letter>>;
@@ -306,8 +294,21 @@ class AlphaCharacter extends FlxSprite
 		if (!AssetLoader.exists(atlasPath, TEXT) || !AssetLoader.exists(imagePath, IMAGE))
 			return getSharedAlphabetFrames();
 
+		var loadedFrames:FlxAtlasFrames = null;
+		try
+		{
+			loadedFrames = Paths.getSparrowAtlas(request);
+		}
+		catch (e:Dynamic)
+		{
+			loadedFrames = null;
+		}
+
+		if (loadedFrames == null)
+			return getSharedAlphabetFrames();
+
 		cachedAlphabetRequest = request;
-		cachedAlphabetFrames = Paths.getSparrowAtlas(request);
+		cachedAlphabetFrames = loadedFrames;
 		return cachedAlphabetFrames;
 	}
 
@@ -339,7 +340,7 @@ class AlphaCharacter extends FlxSprite
 					if (char == ' ')
 						continue;
 
-					allLetters.set(char.toLowerCase(), null); // Allows character to be used in Alphabet
+					allLetters.set(char.toLowerCase(), null);
 				}
 			}
 
@@ -427,7 +428,7 @@ class AlphaCharacter extends FlxSprite
 
 	var parent:Alphabet;
 
-	public var alignOffset:Float = 0; // Don't change this
+	public var alignOffset:Float = 0;
 	public var letterOffset:Array<Float> = [0, 0];
 
 	public var row:Int = 0;
@@ -438,7 +439,9 @@ class AlphaCharacter extends FlxSprite
 	public function new()
 	{
 		super(x, y);
-		frames = getAlphabetFrames('alphabet');
+		var f:FlxAtlasFrames = getAlphabetFrames('alphabet');
+		if (f != null)
+			frames = f;
 		antialiasing = ClientPrefs.data.antialiasing;
 	}
 
@@ -460,8 +463,6 @@ class AlphaCharacter extends FlxSprite
 		if (character != null)
 		{
 			this.character = character;
-			// Atlas alphabets only contain a small set of Latin glyphs. Rasterize
-			// missing glyphs with the bundled font, including native language names.
 			if (!allLetters.exists(character.toLowerCase()))
 			{
 				var font:String = fallbackFont != null ? fallbackFont : Language.getFontForText(character);
@@ -481,9 +482,9 @@ class AlphaCharacter extends FlxSprite
 				updateHitbox();
 				return;
 			}
-			// Recycled sprites may previously have held a rasterized glyph.
-			if (frames != getAlphabetFrames('alphabet'))
-				frames = getAlphabetFrames('alphabet');
+			var targetFrames:FlxAtlasFrames = getAlphabetFrames('alphabet');
+			if (targetFrames != null && frames != targetFrames)
+				frames = targetFrames;
 			curLetter = null;
 			var lowercase:String = this.character.toLowerCase();
 			if (allLetters.exists(lowercase))
@@ -526,7 +527,7 @@ class AlphaCharacter extends FlxSprite
 		updateHitbox();
 	}
 
-	public static function isTypeAlphabet(c:String) // thanks kade
+	public static function isTypeAlphabet(c:String)
 	{
 		var ascii = StringTools.fastCodeAt(c, 0);
 		return (ascii >= 65 && ascii <= 90) || (ascii >= 97 && ascii <= 122) || (ascii >= 192 && ascii <= 214) || (ascii >= 216 && ascii <= 246)
@@ -535,10 +536,12 @@ class AlphaCharacter extends FlxSprite
 
 	private function set_image(name:String)
 	{
-		if (frames == null) // first setup
+		var targetFrames:FlxAtlasFrames = getAlphabetFrames(name);
+		if (frames == null)
 		{
 			image = name;
-			frames = getAlphabetFrames(name);
+			if (targetFrames != null)
+				frames = targetFrames;
 			return name;
 		}
 
@@ -548,9 +551,13 @@ class AlphaCharacter extends FlxSprite
 			lastAnim = animation.name;
 		}
 		image = name;
-		frames = getAlphabetFrames(name);
-		this.scale.x = parent.scaleX;
-		this.scale.y = parent.scaleY;
+		if (targetFrames != null)
+			frames = targetFrames;
+		if (parent != null)
+		{
+			this.scale.x = parent.scaleX;
+			this.scale.y = parent.scaleY;
+		}
 		alignOffset = 0;
 
 		if (lastAnim != null)
@@ -599,4 +606,3 @@ class AlphaCharacter extends FlxSprite
 		updateLetterOffset();
 	}
 }
-
