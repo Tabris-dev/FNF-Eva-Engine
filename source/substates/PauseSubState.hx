@@ -6,7 +6,7 @@ import backend.Difficulty;
 import backend.LocaleUtils;
 import flixel.FlxG;
 import flixel.FlxSprite;
-import flixel.group.FlxSpriteGroup;
+import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
@@ -17,7 +17,6 @@ import flixel.sound.FlxSound;
 import states.StoryMenuState;
 import states.FreeplayState;
 import options.OptionsState;
-import objects.Alphabet;
 import backend.ClientPrefs;
 import backend.Conductor;
 import backend.MusicBeatSubstate;
@@ -33,7 +32,7 @@ import mobile.backend.MobileScaleMode;
 
 class PauseSubState extends MusicBeatSubstate
 {
-	public var grpMenuShit:FlxTypedGroup<Alphabet>;
+	public var grpMenuShit:FlxTypedGroup<FlxText>;
 	public var menuItems:Array<String> = [];
 
 	public static final MENU_ITEMS_BASE:Array<String> = [
@@ -52,7 +51,7 @@ class PauseSubState extends MusicBeatSubstate
 	var hasPauseMusic:Bool = false;
 	public var practiceText:FlxText;
 	public var skipTimeText:FlxText;
-	public var skipTimeTracker:Alphabet;
+	public var skipTimeTracker:FlxText;
 	public var curTime:Float = Math.max(0, Conductor.songPosition);
 	public var missingTextBG:FlxSprite;
 	public var missingText:FlxText;
@@ -252,7 +251,7 @@ class PauseSubState extends MusicBeatSubstate
 			FlxTween.tween(authorTxt, {alpha: 1, y: authorTxt.y + 5}, 0.4, {ease: FlxEase.quartInOut, startDelay: 0.8});
 		FlxTween.tween(dateTimeText, {alpha: 1, y: dateTimeText.y + 5}, 0.4, {ease: FlxEase.quartInOut, startDelay: 0.9});
 
-		grpMenuShit = new FlxTypedGroup<Alphabet>();
+		grpMenuShit = new FlxTypedGroup<FlxText>();
 		add(grpMenuShit);
 
 		missingTextBG = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
@@ -319,6 +318,21 @@ class PauseSubState extends MusicBeatSubstate
 			updateDateTimeText();
 
 		super.update(elapsed);
+
+		// 선택된 항목 기준 부드러운 세로 스크롤 위치 갱신
+		if (grpMenuShit != null)
+		{
+			for (num => item in grpMenuShit.members)
+			{
+				if (item != null)
+				{
+					var targetY:Float = safeY(320) + (num - curSelected) * 75;
+					item.y = FlxMath.lerp(targetY, item.y, Math.exp(-elapsed * 10.2));
+					var targetX:Float = safeX(90) + (num == curSelected ? 25 : 0);
+					item.x = FlxMath.lerp(targetX, item.x, Math.exp(-elapsed * 10.2));
+				}
+			}
+		}
 
 		if (controls.BACK || (touchPad != null && touchPad.buttonB.justPressed) #if android || FlxG.android.justReleased.BACK #end)
 		{
@@ -614,16 +628,13 @@ class PauseSubState extends MusicBeatSubstate
 		curSelected = FlxMath.wrap(curSelected + change, 0, menuItems.length - 1);
 		for (num => item in grpMenuShit.members)
 		{
-			item.targetY = num - curSelected;
-			item.alpha = 0.6;
-			if (item.targetY == 0)
+			var isSel:Bool = (num == curSelected);
+			item.alpha = isSel ? 1.0 : 0.6;
+			item.color = isSel ? 0xFFFFDD66 : FlxColor.WHITE;
+			if (isSel && item == skipTimeTracker)
 			{
-				item.alpha = 1;
-				if (item == skipTimeTracker)
-				{
-					curTime = Math.max(0, Conductor.songPosition);
-					updateSkipTimeText();
-				}
+				curTime = Math.max(0, Conductor.songPosition);
+				updateSkipTimeText();
 			}
 		}
 		missingText.visible = false;
@@ -644,14 +655,9 @@ class PauseSubState extends MusicBeatSubstate
 
 	function regenMenu():Void
 	{
-		#if MODS_ALLOWED
-		if (Mods.currentModDirectory == null || Mods.currentModDirectory.length < 1)
-			Mods.loadTopMod();
-		#end
-
-		for (i in 0...grpMenuShit.members.length)
+		while (grpMenuShit.members.length > 0)
 		{
-			var obj:Alphabet = grpMenuShit.members[0];
+			var obj:FlxText = grpMenuShit.members[0];
 			obj.kill();
 			grpMenuShit.remove(obj, true);
 			obj.destroy();
@@ -660,16 +666,20 @@ class PauseSubState extends MusicBeatSubstate
 		for (num => str in menuItems)
 		{
 			var key:String = str.toLowerCase().replace(' ', '_');
-			var item = new Alphabet(safeX(90), safeY(320), Language.getPhrase('substates.pause.menu.$key',
-				Language.getPhrase('pause_$str', str)), true);
-			item.isMenuItem = true;
-			item.targetY = num;
+			var label:String = Language.getPhrase('substates.pause.menu.$key',
+				Language.getPhrase('pause_$str', str)).toUpperCase();
+
+			var item:FlxText = new FlxText(safeX(90), safeY(320) + num * 75, 0, label, 44);
+			item.setFormat(Language.getFontForText(label, 'vcr.ttf'), 44, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			item.borderSize = 3;
+			item.scrollFactor.set();
+			item.ID = num;
 			grpMenuShit.add(item);
 
 			if (str == 'Skip Time')
 			{
-				skipTimeText = new FlxText(0, 0, 0, '', 64);
-				skipTimeText.setFormat(Paths.font("vcr.ttf"), 64, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+				skipTimeText = new FlxText(0, 0, 0, '', 44);
+				skipTimeText.setFormat(Paths.font("vcr.ttf"), 44, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 				skipTimeText.scrollFactor.set();
 				skipTimeText.borderSize = 2;
 				skipTimeTracker = item;
@@ -688,7 +698,7 @@ class PauseSubState extends MusicBeatSubstate
 		if (skipTimeText == null || skipTimeTracker == null)
 			return;
 
-		skipTimeText.x = skipTimeTracker.x + skipTimeTracker.width + 60;
+		skipTimeText.x = skipTimeTracker.x + skipTimeTracker.width + 40;
 		skipTimeText.y = skipTimeTracker.y;
 		skipTimeText.visible = (skipTimeTracker.alpha >= 1);
 	}
@@ -793,8 +803,9 @@ class PauseSubState extends MusicBeatSubstate
 		curSelected = FlxMath.wrap(index, 0, menuItems.length - 1);
 		for (num => item in grpMenuShit.members)
 		{
-			item.targetY = num - curSelected;
-			item.alpha = item.targetY == 0 ? 1 : 0.6;
+			var isSel:Bool = (num == curSelected);
+			item.alpha = isSel ? 1.0 : 0.6;
+			item.color = isSel ? 0xFFFFDD66 : FlxColor.WHITE;
 		}
 		missingText.visible = false;
 		missingTextBG.visible = false;
