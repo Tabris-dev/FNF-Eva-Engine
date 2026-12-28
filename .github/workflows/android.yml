@@ -1,4 +1,4 @@
-name: Build Android APK
+name: substitution
 
 on:
   push:
@@ -72,15 +72,15 @@ jobs:
           # 1. 런처 & 소스 내 엔진 표시 이름을 Friday Impact로 자동 치환
           find source art -type f \( -name "*.java" -o -name "*.kt" -o -name "*.xml" -o -name "*.hx" \) -exec sed -i "s/Friday Night Funkin': Plus Engine/Friday Impact/g; s/FNF: Plus Engine/Friday Impact/g; s/Plus Engine/Friday Impact/g" {} +
 
-          # 2. 보라색 로딩 화면 배경색을 에반게리온 다크(#120B18)로 자동 변경
-          find source -type f -name "*.hx" -exec sed -i "s/0xFFC24B99/0xFF120B18/g; s/0xFF9B4DFF/0xFF120B18/g; s/0xFF7B2CBF/0xFF120B18/g; s/0xFF8A2BE2/0xFF120B18/g; s/0xFF6A0DAD/0xFF120B18/g" {} +
+          # 2. 로딩 화면 보라색 배경(0xFFD16FFF)을 에반게리온 다크(#1A0B14)로 자동 변경
+          find source -type f -name "*.hx" -exec sed -i "s/0xFFD16FFF/0xFF1A0B14/g; s/0xFFC24B99/0xFF1A0B14/g" {} +
 
-          # 3. 런처 로고 & 보라색 로딩 화면의 중앙 로고 이미지를 impact_icon.png로 자동 교체
+          # 3. 런처 로고 + 로딩 화면 중앙 아이콘(loading_screen/icon.png)을 impact_icon.png로 자동 교체
           if [ -f "art/icons/impact_icon.png" ]; then
             cp -f art/icons/impact_icon.png art/icons/iconOG.png 2>/dev/null || true
             cp -f art/icons/impact_icon.png art/icons/icon64.png 2>/dev/null || true
             find source/mobile -type f -name "*.png" -exec cp -f art/icons/impact_icon.png {} \; 2>/dev/null || true
-            find assets -type f \( -name "funkay.png" -o -iname "*logo*.png" -o -iname "*splash*.png" -o -iname "*plus*.png" \) -exec cp -f art/icons/impact_icon.png {} \; 2>/dev/null || true
+            find assets -type f \( -path "*loading_screen/icon.png" -o -name "funkay.png" -o -iname "*logo*.png" \) -exec cp -f art/icons/impact_icon.png {} \; 2>/dev/null || true
           fi
 
           printf '%s\n' "${{ github.run_id }}" > VERSION
