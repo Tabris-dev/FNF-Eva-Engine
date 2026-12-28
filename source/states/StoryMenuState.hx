@@ -93,7 +93,7 @@ class StoryMenuState extends MusicBeatState
 			return;
 		}
 
-		if (curWeek >= WeekData.weeksList.length)
+		if (curWeek >= WeekData.weeksList.length || curWeek < 0)
 			curWeek = 0;
 
 		scoreText = new FlxText(safeX(10), 10, 0,
@@ -169,6 +169,9 @@ class StoryMenuState extends MusicBeatState
 			return;
 		}
 
+		if (curWeek >= loadedWeeks.length || curWeek < 0)
+			curWeek = 0;
+
 		WeekData.setDirectoryFromWeek(loadedWeeks[0]);
 		var charArray:Array<String> = loadedWeeks[0].weekCharacters;
 		for (char in 0...3)
@@ -236,7 +239,8 @@ class StoryMenuState extends MusicBeatState
 	override function closeSubState()
 	{
 		persistentUpdate = true;
-		changeWeek();
+		if (loadedWeeks.length > 0)
+			changeWeek();
 		super.closeSubState();
 		removeTouchPad();
 		addTouchPad('LEFT_FULL', 'A_B_X_Y');
@@ -246,9 +250,9 @@ class StoryMenuState extends MusicBeatState
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
-		if (WeekData.weeksList.length < 1)
+		if (WeekData.weeksList.length < 1 || loadedWeeks.length < 1 || grpWeekText == null || rightArrow == null || leftArrow == null)
 		{
-			if (controls.BACK || (touchPad != null && touchPad.buttonB.justPressed) && !movedBack && !selectedWeek)
+			if ((controls.BACK || (touchPad != null && touchPad.buttonB.justPressed)) && !movedBack && !selectedWeek)
 			{
 				FlxG.sound.play(Paths.sound('cancelMenu'));
 				movedBack = true;
@@ -329,6 +333,9 @@ class StoryMenuState extends MusicBeatState
 			MusicBeatState.switchState(MainMenuStateSelector.create());
 		}
 
+		if (curWeek < 0 || curWeek >= grpWeekText.members.length)
+			curWeek = 0;
+
 		var selectedItem:MenuItem = grpWeekText.members[curWeek];
 		if (selectedItem == null)
 			return;
@@ -340,14 +347,17 @@ class StoryMenuState extends MusicBeatState
 				item.y = FlxMath.lerp(item.targetY - offY + 480, item.y, Math.exp(-elapsed * 10.2));
 		}
 
-		for (num => lock in grpLocks.members)
+		if (grpLocks != null)
 		{
-			if (lock == null || lock.ID < 0 || lock.ID >= grpWeekText.members.length)
-				continue;
+			for (num => lock in grpLocks.members)
+			{
+				if (lock == null || lock.ID < 0 || lock.ID >= grpWeekText.members.length)
+					continue;
 
-			var weekItem:MenuItem = grpWeekText.members[lock.ID];
-			if (weekItem != null)
-				lock.y = weekItem.y + weekItem.height / 2 - lock.height / 2;
+				var weekItem:MenuItem = grpWeekText.members[lock.ID];
+				if (weekItem != null)
+					lock.y = weekItem.y + weekItem.height / 2 - lock.height / 2;
+			}
 		}
 	}
 
@@ -357,6 +367,9 @@ class StoryMenuState extends MusicBeatState
 
 	function selectWeek()
 	{
+		if (loadedWeeks.length < 1 || curWeek < 0 || curWeek >= loadedWeeks.length)
+			return;
+
 		if (!weekIsLocked(loadedWeeks[curWeek].fileName))
 		{
 			var songArray:Array<String> = [];
@@ -406,7 +419,7 @@ class StoryMenuState extends MusicBeatState
 				grpWeekText.members[curWeek].isFlashing = true;
 				for (char in grpWeekCharacters.members)
 				{
-					if (char.character != '' && char.hasConfirmAnimation)
+					if (char != null && char.character != '' && char.hasConfirmAnimation)
 					{
 						char.animation.play('confirm');
 					}
@@ -438,6 +451,9 @@ class StoryMenuState extends MusicBeatState
 
 	function changeDifficulty(change:Int = 0):Void
 	{
+		if (loadedWeeks.length < 1)
+			return;
+
 		curDifficulty += change;
 
 		if (curDifficulty < 0)
@@ -450,7 +466,7 @@ class StoryMenuState extends MusicBeatState
 		var diff:String = Difficulty.getString(curDifficulty, false);
 		var newImage:FlxGraphic = Paths.image('menudifficulties/' + Paths.formatToSongPath(diff));
 
-		if (sprDifficulty.graphic != newImage)
+		if (sprDifficulty != null && sprDifficulty.graphic != newImage)
 		{
 			sprDifficulty.loadGraphic(newImage);
 			sprDifficulty.x = leftArrow.x + 60;
@@ -473,6 +489,9 @@ class StoryMenuState extends MusicBeatState
 
 	function changeWeek(change:Int = 0):Void
 	{
+		if (loadedWeeks.length < 1)
+			return;
+
 		curWeek += change;
 
 		if (curWeek >= loadedWeeks.length)
@@ -563,6 +582,9 @@ class StoryMenuState extends MusicBeatState
 
 	function updateText()
 	{
+		if (loadedWeeks.length < 1)
+			return;
+
 		var leWeek:WeekData = loadedWeeks[curWeek];
 		grpWeekCharacters.visible = true;
 
@@ -570,7 +592,8 @@ class StoryMenuState extends MusicBeatState
 		{
 			for (i in 0...grpWeekCharacters.length)
 			{
-				grpWeekCharacters.members[i].changeCharacter(weekArray[i]);
+				if (grpWeekCharacters.members[i] != null && i < weekArray.length)
+					grpWeekCharacters.members[i].changeCharacter(weekArray[i]);
 			}
 		}
 
@@ -597,4 +620,3 @@ class StoryMenuState extends MusicBeatState
 		#end
 	}
 }
-
