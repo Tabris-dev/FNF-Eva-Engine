@@ -1,4 +1,4 @@
-name: substitution
+name: Build Android APK
 
 on:
   push:
@@ -69,18 +69,64 @@ jobs:
 
       - name: Build Android APK
         run: |
-          # 1. 런처 & 소스 내 엔진 표시 이름을 Friday Impact로 자동 치환
-          find source art -type f \( -name "*.java" -o -name "*.kt" -o -name "*.xml" -o -name "*.hx" \) -exec sed -i "s/Friday Night Funkin': Plus Engine/Friday Impact/g; s/FNF: Plus Engine/Friday Impact/g; s/Plus Engine/Friday Impact/g" {} +
+          # 1. Project.xml 패키지명 & mipmap 템플릿 경로 자동 복구
+          sed -i 's/com\.jihu\.fridayimpact/com.leninasto.plusengine/g' Project.xml
+          sed -i 's|<!-- <assets path="art/icons/android/res" rename="app/src/main/res" type="template" /> -->|<assets path="art/icons/android/res" rename="app/src/main/res" type="template" />|g' Project.xml
 
-          # 2. 로딩 화면 보라색 배경(0xFFD16FFF)을 에반게리온 다크(#1A0B14)로 자동 변경
-          find source -type f -name "*.hx" -exec sed -i "s/0xFFD16FFF/0xFF1A0B14/g; s/0xFFC24B99/0xFF1A0B14/g" {} +
+          # 2. 런처 & 프리로더 & 부팅 인트로 텍스트 전면 교체 (Developed by Jihu / FRIDAY IMPACT)
+          find source art assets -type f \( -name "*.java" -o -name "*.kt" -o -name "*.xml" -o -name "*.hx" -o -name "*.txt" -o -name "*.json" \) -exec sed -i "s/Developed by LeninAsto/Developed by Jihu/g; s/LeninAsto/Jihu/g; s/Friday Night Funkin': Plus Engine/Friday Impact/g; s/FNF: Plus Engine/Friday Impact/g; s/PLUS ENGINE/FRIDAY IMPACT/g; s/Plus Engine/Friday Impact/g" {} + 2>/dev/null || true
 
-          # 3. 런처 로고 + 로딩 화면 중앙 아이콘(loading_screen/icon.png)을 impact_icon.png로 자동 교체
+          # 3. 런처 UI 컬러(XML/Java/Kotlin)를 NERV 다크(#0B0A10) & 에바 레드(#E62E3D) 테마로 갈아엎기
+          find source/mobile -type f \( -name "*.xml" -o -name "*.java" -o -name "*.kt" \) -exec sed -i -E "s/#[Cc]24[Bb]99/#E62E3D/g; s/#[Aa]855[Ff]7/#E62E3D/g; s/#9333[Ee][Aa]/#E62E3D/g; s/#7[Cc]3[Aa][Ee][Dd]/#E62E3D/g; s/#8[Bb]5[Cc][Ff]6/#E62E3D/g; s/#6[Dd]28[Dd]9/#B81D2A/g; s/#1[Ee]1[Bb]2[Ee]/#16121E/g; s/#12101[Cc]/#0B0A10/g; s/0x[Ff][Ff][Cc]24[Bb]99/0xFFE62E3D/g; s/0x[Ff][Ff]9333[Ee][Aa]/0xFFE62E3D/g; s/0x[Ff][Ff]7[Cc]3[Aa][Ee][Dd]/0xFFE62E3D/g" {} + 2>/dev/null || true
+
+          # 4. 홈 화면 아이콘 & 런처 배너 & 부팅 인트로 중앙 로고 교체 (곡 로딩 화면은 유지)
           if [ -f "art/icons/impact_icon.png" ]; then
-            cp -f art/icons/impact_icon.png art/icons/iconOG.png 2>/dev/null || true
-            cp -f art/icons/impact_icon.png art/icons/icon64.png 2>/dev/null || true
-            find source/mobile -type f -name "*.png" -exec cp -f art/icons/impact_icon.png {} \; 2>/dev/null || true
-            find assets -type f \( -path "*loading_screen/icon.png" -o -name "funkay.png" -o -iname "*logo*.png" \) -exec cp -f art/icons/impact_icon.png {} \; 2>/dev/null || true
+            python3 - <<'PY'
+          import os, glob, shutil
+          from PIL import Image
+
+          icon_path = "art/icons/impact_icon.png"
+
+          for d in glob.glob("art/icons/android/res/mipmap-*"):
+              if os.path.isdir(d):
+                  for target in glob.glob(os.path.join(d, "*.png")):
+                      shutil.copyfile(icon_path, target)
+
+          for p in ["art/icons/iconOG.png", "art/icons/icon64.png"]:
+              if os.path.exists(p):
+                  shutil.copyfile(icon_path, p)
+
+          # 런처 내 모든 PNG 아이콘/배너를 원본 비율 맞춰 impact_icon.png로 교체
+          for p in glob.glob("source/mobile/**/*.png", recursive=True):
+              try:
+                  orig = Image.open(p)
+                  w, h = orig.size
+                  canvas = Image.new("RGBA", (w, h), (11, 10, 16, 255))
+                  side = min(w, h)
+                  resized = Image.open(icon_path).convert("RGBA").resize((side, side), Image.Resampling.LANCZOS)
+                  canvas.paste(resized, ((w - side) // 2, (h - side) // 2), resized)
+                  canvas.save(p, "PNG")
+              except Exception:
+                  shutil.copyfile(icon_path, p)
+
+          # 부팅 인트로 중앙 로고만 교체 (loading_screen/ 폴더는 건드리지 않음!)
+          for p in glob.glob("assets/**/*.png", recursive=True):
+              low = os.path.basename(p).lower()
+              full_low = p.lower()
+              if "loading_screen" in full_low:
+                  continue
+              if any(k in low for k in ["pluslogo", "plus_logo", "plusengine", "funkay", "intrologo", "splash"]):
+                  try:
+                      orig = Image.open(p)
+                      w, h = orig.size
+                      canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+                      side = min(w, h)
+                      resized = Image.open(icon_path).convert("RGBA").resize((side, side), Image.Resampling.LANCZOS)
+                      canvas.paste(resized, ((w - side) // 2, (h - side) // 2), resized)
+                      canvas.save(p, "PNG")
+                  except Exception as e:
+                      print("Skip logo:", p, e)
+          PY
           fi
 
           printf '%s\n' "${{ github.run_id }}" > VERSION
