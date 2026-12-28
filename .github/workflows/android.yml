@@ -1,4 +1,4 @@
-name: substitution
+name: apk
 
 on:
   push:
@@ -79,11 +79,10 @@ jobs:
           # 3. 런처 UI 컬러(XML/Java/Kotlin)를 NERV 다크(#0B0A10) & 에바 레드(#E62E3D) 테마로 갈아엎기
           find source/mobile -type f \( -name "*.xml" -o -name "*.java" -o -name "*.kt" \) -exec sed -i -E "s/#[Cc]24[Bb]99/#E62E3D/g; s/#[Aa]855[Ff]7/#E62E3D/g; s/#9333[Ee][Aa]/#E62E3D/g; s/#7[Cc]3[Aa][Ee][Dd]/#E62E3D/g; s/#8[Bb]5[Cc][Ff]6/#E62E3D/g; s/#6[Dd]28[Dd]9/#B81D2A/g; s/#1[Ee]1[Bb]2[Ee]/#16121E/g; s/#12101[Cc]/#0B0A10/g; s/0x[Ff][Ff][Cc]24[Bb]99/0xFFE62E3D/g; s/0x[Ff][Ff]9333[Ee][Aa]/0xFFE62E3D/g; s/0x[Ff][Ff]7[Cc]3[Aa][Ee][Dd]/0xFFE62E3D/g" {} + 2>/dev/null || true
 
-          # 4. 홈 화면 아이콘 & 런처 배너 & 부팅 인트로 중앙 로고 교체 (곡 로딩 화면은 유지)
+          # 4. 홈 화면 아이콘 & 런처 배너 & 부팅 인트로 중앙 로고 교체 (PIL 없이 표준 copyfile 사용, 곡 로딩 화면은 유지)
           if [ -f "art/icons/impact_icon.png" ]; then
             python3 - <<'PY'
           import os, glob, shutil
-          from PIL import Image
 
           icon_path = "art/icons/impact_icon.png"
 
@@ -96,36 +95,16 @@ jobs:
               if os.path.exists(p):
                   shutil.copyfile(icon_path, p)
 
-          # 런처 내 모든 PNG 아이콘/배너를 원본 비율 맞춰 impact_icon.png로 교체
           for p in glob.glob("source/mobile/**/*.png", recursive=True):
-              try:
-                  orig = Image.open(p)
-                  w, h = orig.size
-                  canvas = Image.new("RGBA", (w, h), (11, 10, 16, 255))
-                  side = min(w, h)
-                  resized = Image.open(icon_path).convert("RGBA").resize((side, side), Image.Resampling.LANCZOS)
-                  canvas.paste(resized, ((w - side) // 2, (h - side) // 2), resized)
-                  canvas.save(p, "PNG")
-              except Exception:
-                  shutil.copyfile(icon_path, p)
+              shutil.copyfile(icon_path, p)
 
-          # 부팅 인트로 중앙 로고만 교체 (loading_screen/ 폴더는 건드리지 않음!)
           for p in glob.glob("assets/**/*.png", recursive=True):
               low = os.path.basename(p).lower()
               full_low = p.lower()
               if "loading_screen" in full_low:
                   continue
               if any(k in low for k in ["pluslogo", "plus_logo", "plusengine", "funkay", "intrologo", "splash"]):
-                  try:
-                      orig = Image.open(p)
-                      w, h = orig.size
-                      canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-                      side = min(w, h)
-                      resized = Image.open(icon_path).convert("RGBA").resize((side, side), Image.Resampling.LANCZOS)
-                      canvas.paste(resized, ((w - side) // 2, (h - side) // 2), resized)
-                      canvas.save(p, "PNG")
-                  except Exception as e:
-                      print("Skip logo:", p, e)
+                  shutil.copyfile(icon_path, p)
           PY
           fi
 
