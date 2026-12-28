@@ -319,7 +319,6 @@ class PauseSubState extends MusicBeatSubstate
 
 		super.update(elapsed);
 
-		// 선택된 항목 기준 부드러운 세로 스크롤 위치 갱신
 		if (grpMenuShit != null)
 		{
 			for (num => item in grpMenuShit.members)
@@ -542,12 +541,29 @@ class PauseSubState extends MusicBeatSubstate
 							() -> backend.ScriptableState.tryCreate('StoryMenuState', new StoryMenuState()) :
 							() -> states.FreeplayStateSelector.create();
 
+						var playMenuMusic = function()
+						{
+							if (FlxG.sound.music != null)
+							{
+								FlxTween.cancelTweensOf(FlxG.sound.music);
+								FlxG.sound.music.stop();
+							}
+							var menuTrack = Paths.music('freakyMenu');
+							if (menuTrack != null)
+								FlxG.sound.playMusic(menuTrack, 1.0);
+							else
+								FlxG.sound.playMusic(Paths.getSharedPath('music/freakyMenu.ogg'), 1.0);
+
+							if (FlxG.sound.music != null)
+								FlxG.sound.music.volume = 1.0;
+						};
+
 						if (ClientPrefs.data.stickerTransition)
 						{
 							openSubState(new StickerSubState({
 								targetState: _ ->
 								{
-									FlxG.sound.playMusic(Paths.music('freakyMenu'));
+									playMenuMusic();
 									return target();
 								},
 								stickerPack: StickerSubState.randomPack(),
@@ -556,7 +572,7 @@ class PauseSubState extends MusicBeatSubstate
 						}
 						else
 						{
-							FlxG.sound.playMusic(Paths.music('freakyMenu'));
+							playMenuMusic();
 							MusicBeatState.switchState(target());
 						}
 					}
