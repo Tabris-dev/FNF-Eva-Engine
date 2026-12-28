@@ -1,4 +1,7 @@
-	<app title="Friday Impact" file="FridayImpact" packageName="com.leninasto.plusengine" package="com.leninasto.plusengine" main="Main" version="1.3.0" company="Jihu" />
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns:config="http://openfl.org">
+
+<app title="Friday Impact" file="FridayImpact" packageName="com.leninasto.plusengine" package="com.leninasto.plusengine" main="Main" version="1.3.0" company="Jihu" />
 	<app title="Friday Impact" if="mobile" />
 
 	
