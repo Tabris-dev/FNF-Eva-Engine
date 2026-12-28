@@ -252,8 +252,8 @@
  	<!-- 안드로이드 & PC 공용 단일 아이콘 (파일 1장으로 모든 해상도 자동 생성!) -->
 	<icon path="art/icons/impact_icon.png" />
 
-	<section if="android">
-		<!-- <assets path="art/icons/android/res" rename="app/src/main/res" type="template" /> -->
+		<section if="android">
+		<assets path="art/icons/android/res" rename="app/src/main/res" type="template" />
 		<include path="source/mobile/include_android.xml" />
 		
 	</section>
