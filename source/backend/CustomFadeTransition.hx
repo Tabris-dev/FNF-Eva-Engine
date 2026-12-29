@@ -133,7 +133,7 @@ class CustomFadeTransition extends MusicBeatSubstate
 
 		var paddingX:Int = 10;
 
-		transGradient = FlxGradient.createGradientFlxSprite(1, height, (isTransIn ? [0x0, FlxColor.BLACK] : [FlxColor.BLACK, 0x0]));
+		transGradient = FlxGradient.createGradientFlxSprite(1, height, (isTransIn ? [0x0, 0xFF120810] : [0xFF120810, 0x0]));
 		transGradient.scale.x = width + paddingX;
 		transGradient.x = -Std.int(paddingX / 2);
 		transGradient.updateHitbox();
@@ -141,7 +141,7 @@ class CustomFadeTransition extends MusicBeatSubstate
 		transGradient.screenCenter(X);
 		add(transGradient);
 
-		transBlack = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
+		transBlack = new FlxSprite().makeGraphic(1, 1, 0xFF120810);
 		transBlack.scale.set(width + paddingX, height + 400);
 		transBlack.x = -Std.int(paddingX / 2);
 		transBlack.updateHitbox();
@@ -164,8 +164,10 @@ class CustomFadeTransition extends MusicBeatSubstate
 		var offsetX:Int = -5;
 		var extraHeight:Int = 10;
 
+		// 에반게리온 NERV 레드·다크 불꽃 셔터
 		topDoor = new FlxSprite();
 		topDoor.loadGraphic(Paths.image('ui/transition/transUp'));
+		topDoor.color = 0xFFFF2A3B;
 		topDoor.scrollFactor.set();
 		topDoor.setGraphicSize(width + paddingX, height + extraHeight);
 		topDoor.x = offsetX;
@@ -174,28 +176,42 @@ class CustomFadeTransition extends MusicBeatSubstate
 
 		bottomDoor = new FlxSprite();
 		bottomDoor.loadGraphic(Paths.image('ui/transition/transDown'));
+		bottomDoor.color = 0xFFFF2A3B;
 		bottomDoor.scrollFactor.set();
 		bottomDoor.setGraphicSize(width + paddingX, height + extraHeight);
 		bottomDoor.x = offsetX;
 		bottomDoor.updateHitbox();
 		bottomDoor.antialiasing = ClientPrefs.data.antialiasing;
 
+		// 중앙 코어 아이콘 (Friday Impact 전용 아이콘 우선 로드)
 		iconSprite = new FlxSprite();
-		iconSprite.loadGraphic(Paths.image('loading_screen/icon'));
+		if (Paths.fileExists('images/impact_icon.png', IMAGE))
+		{
+			iconSprite.loadGraphic(Paths.image('impact_icon'));
+			iconSprite.setGraphicSize(240, 240);
+			iconSprite.updateHitbox();
+		}
+		else
+		{
+			iconSprite.loadGraphic(Paths.image('loading_screen/icon'));
+			iconSprite.color = 0xFFFF3848;
+			iconSprite.scale.set(0.5, 0.5);
+			iconSprite.updateHitbox();
+		}
 		iconSprite.antialiasing = ClientPrefs.data.antialiasing;
 		iconSprite.scrollFactor.set();
-		iconSprite.scale.set(0.5, 0.5);
 		iconSprite.screenCenter();
+		iconSprite.y -= 30;
 
-		waterMark = new FlxText(0, height - 140, 300, 'Plus Engine\nv${MainMenuState.plusEngineVersion}', 32);
+		waterMark = new FlxText(0, height - 145, 420, 'Friday Impact\nv${MainMenuState.plusEngineVersion}', 32);
 		waterMark.x = (width - waterMark.width) / 2;
 		waterMark.setFormat(Paths.font('NotoSans-Medium.ttf'), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		waterMark.scrollFactor.set();
 		waterMark.borderSize = 2;
 
-		eventText = new FlxText(50, height - 60, 300, '', 28);
+		eventText = new FlxText(50, height - 60, 420, '', 28);
 		eventText.x = (width - eventText.width) / 2;
-		eventText.setFormat(Paths.font('NotoSans-Medium.ttf'), 28, FlxColor.YELLOW, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		eventText.setFormat(Paths.font('NotoSans-Medium.ttf'), 28, 0xFFFF4D5A, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		eventText.scrollFactor.set();
 		eventText.borderSize = 2;
 
@@ -292,7 +308,7 @@ class CustomFadeTransition extends MusicBeatSubstate
 		iconSprite.alpha = 0;
 		eventText.text = Language.getPhrase('trans_loading', 'Loading...');
 
-		var originalWaterMarkY = height - 140;
+		var originalWaterMarkY = height - 145;
 		var originalEventTextY = height - 60;
 		waterMark.y = originalWaterMarkY + 100;
 		waterMark.alpha = 0;
@@ -569,4 +585,3 @@ class CustomFadeTransition extends MusicBeatSubstate
 		}
 	}
 }
-
