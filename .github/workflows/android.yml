@@ -73,13 +73,43 @@ jobs:
           sed -i 's/com\.jihu\.fridayimpact/com.leninasto.plusengine/g' Project.xml
           sed -i 's|<!-- <assets path="art/icons/android/res" rename="app/src/main/res" type="template" /> -->|<assets path="art/icons/android/res" rename="app/src/main/res" type="template" />|g' Project.xml
 
-          # 2. 프리로더 & 런처 텍스트 치환 (PLUS ENGINE -> FRIDAY IMPACT / LeninAsto -> Jihu)
-          find source art -type f \( -name "*.java" -o -name "*.kt" -o -name "*.xml" -o -name "*.hx" \) -exec sed -i "s/Developed by LeninAsto/Developed by Jihu/g; s/LeninAsto/Jihu/g; s/Friday Night Funkin': Plus Engine/Friday Impact/g; s/FNF: Plus Engine/Friday Impact/g; s/PLUS ENGINE/FRIDAY IMPACT/g; s/Plus Engine/Friday Impact/g" {} + 2>/dev/null || true
+          # 2. 런처 strings.xml & 프리로더 텍스트 자동 치환
+          find source art templates -type f \( -name "*.java" -o -name "*.kt" -o -name "*.xml" -o -name "*.hx" \) -exec sed -i "s/Developed by LeninAsto/Developed by Jihu/g; s/LeninAsto/Jihu/g; s/Friday Night Funkin': Plus Engine/Friday Impact/g; s/FNF: Plus Engine/Friday Impact/g; s/PLUS ENGINE/FRIDAY IMPACT/g; s/Plus Engine/Friday Impact/g" {} + 2>/dev/null || true
 
           # 3. 프리로더 보라색 배경색을 에반게리온 다크(#120810)로 자동 변경
           find source -type f -name "*.hx" -exec sed -i "s/0xFFD16FFF/0xFF120810/g; s/0xFFC24B99/0xFF120810/g; s/0xFF8B3DFF/0xFF120810/g; s/0xFF6A1B9A/0xFF120810/g" {} +
 
-          # 4. 홈 화면 mipmap 아이콘 & 프리로더 로고 교체
+          # 4. 런처 Java/Kotlin 테마(NERV 다크/레드) & 부드러운 액티비티 페이드 전환(overridePendingTransition) 자동 적용
+          python3 - <<'PY'
+          import os, glob, re
+
+          for root in ["source/mobile", "templates"]:
+              if not os.path.exists(root):
+                  continue
+              for f in glob.glob(f"{root}/**/*.java", recursive=True) + glob.glob(f"{root}/**/*.kt", recursive=True):
+                  with open(f, "r", encoding="utf-8", errors="ignore") as fp:
+                      txt = fp.read()
+                  txt = re.sub(r'DynamicColors\.[a-zA-Z0-9_]+\([^)]*\);?', '', txt)
+                  txt = re.sub(r'0x[fF]{2}[cC]24[bB]99|0x[fF]{2}9333[eE][aA]|0x[fF]{2}7[cC]3[aA][eE][dD]|0x[fF]{2}6200[eE][eE]|0x[fF]{2}3700[bB]3|0x[fF]{2}[bB][bB]86[fF][cC]', '0xFFE62E3D', txt)
+                  txt = re.sub(r'#[cC]24[bB]99|#9333[eE][aA]|#7[cC]3[aA][eE][dD]|#6200[eE][eE]|#3700[bB]3|#[bB][bB]86[fF][cC]', '#E62E3D', txt)
+                  # startActivity 호출 직후 부드러운 페이드 화면 전환 주입
+                  if f.endswith(".java"):
+                      txt = re.sub(r'(startActivity\([^;]+\);)', r'\1 overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);', txt)
+                  else:
+                      txt = re.sub(r'(startActivity\([^\n]+\))', r'\1; overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)', txt)
+                  with open(f, "w", encoding="utf-8") as fp:
+                      fp.write(txt)
+
+          # 인게임 상태 전환(CustomFadeTransition) 컬러를 에바 딥 다크·레드(0xFF14080E)로 업그레이드
+          for f in glob.glob("source/**/*Transition*.hx", recursive=True):
+              with open(f, "r", encoding="utf-8", errors="ignore") as fp:
+                  txt = fp.read()
+              txt = txt.replace("FlxColor.BLACK", "0xFF14080E")
+              with open(f, "w", encoding="utf-8") as fp:
+                  fp.write(txt)
+          PY
+
+          # 5. 홈 화면 mipmap 아이콘 & 프리로더 로고 교체
           if [ -f "art/icons/impact_icon.png" ]; then
             for dir in art/icons/android/res/mipmap-*; do
               [ -d "$dir" ] || continue
@@ -91,7 +121,7 @@ jobs:
             cp -f art/icons/impact_icon.png art/icons/icon64.png 2>/dev/null || true
           fi
 
-          # 5. assets/videos 내 부팅 인트로 영상을 8초짜리 에바 다크·레드 + impact_icon + Developed by Jihu 영상으로 자동 교체
+          # 6. assets/videos 내 부팅 인트로 영상을 8초짜리 에바 다크·레드 + impact_icon + Developed by Jihu 영상으로 자동 교체
           if [ -d "assets/videos" ] && [ -f "art/icons/impact_icon.png" ]; then
             sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
             for vid in assets/videos/*.mp4 assets/videos/*.webm; do
