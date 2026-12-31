@@ -5,7 +5,7 @@
 **EN-US | [ES-LA](docs/readmes/README.es-LA.md) | [ID-ID](docs/readmes/README.id-ID.md)**
 
 <br>
-<img src="https://githubusercontent.com294455046?v=4" width="130" alt="Tabris-dev" />
+<img src="https://githubusercontent.com/u/294455046?v=4" width="130" alt="Tabris-dev" />
 <br>
 
 **Forked & Maintained by [Tabris-dev](https://github.com)**
