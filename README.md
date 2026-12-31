@@ -3,16 +3,13 @@
 <div align="center">
 
 **EN-US | [ES-LA](docs/readmes/README.es-LA.md) | [ID-ID](docs/readmes/README.id-ID.md)**
-**Forked & Maintained by [Tabris-dev](https://github.com/Tabris-dev)**
-<div align="center">
-
-**EN-US | [ES-LA](docs/readmes/README.es-LA.md) | [ID-ID](docs/readmes/README.id-ID.md)**
 
 <br>
-<img src="여기에_마스코트_이미지_주소_넣기" width="130" style="border-radius: 50%;" alt="Tabris-dev" />
+<img src="docs/readmes/img/tabris.png" width="130" alt="Tabris-dev" />
 <br>
 
-**Forked & Maintained by [Tabris-dev](https://github.com/Tabris-dev)**
+**Forked & Maintained by [Tabris-dev](https://github.com)**
+
 
 </div>
 
