@@ -4,14 +4,13 @@
 
 **EN-US | [ES-LA](docs/readmes/README.es-LA.md) | [ID-ID](docs/readmes/README.id-ID.md)**
 
-<br>
-<img src="docs/readmes/tabris.png" width="130" alt="Tabris-dev" />
-<br>
 
 **Forked & Maintained by [Tabris-dev](https://github.com)**
 
 
 </div>
+[![Fork by](https://forthebadge.com?panels=2&primaryLabel=Fork+by&secondaryLabel=Tabris-dev&primaryBGColor=%23555555&primaryTextColor=%23ffffff&secondaryBGColor=%238a2be2&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=github&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10
+)](https://github.com• /Tabris-dev)
 
 ![Made with](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Made+with&secondaryLabel=Haxe&primaryBGColor=%23689bb1&primaryTextColor=%23ffffff&secondaryBGColor=%23fea948&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&tertiaryBGColor=%23c14dff&tertiaryTextColor=%23FFFFFF&tertiaryFontSize=12&tertiaryFontWeight=700&tertiaryLetterSpacing=2&tertiaryFontFamily=Arial&tertiaryTextTransform=capitalize&tertiaryIconColor=%23FFFFFF&tertiaryIconSize=16&tertiaryIconPosition=left&secondaryIcon=haxe&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)
 [![Design with](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Design+with&secondaryLabel=Material+Design&primaryBGColor=%23689bb1&primaryTextColor=%23ffffff&secondaryBGColor=%2300639b&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=materialdesign&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://m3.material.io/)
