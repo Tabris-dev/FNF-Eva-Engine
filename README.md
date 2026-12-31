@@ -5,7 +5,7 @@
 **EN-US | [ES-LA](docs/readmes/README.es-LA.md) | [ID-ID](docs/readmes/README.id-ID.md)**
 
 <br>
-<img src="복사한_경로_붙여넣기" width="130" alt="Tabris-dev" />
+<img src="docs/readmes/tabris.png" width="130" alt="Tabris-dev" />
 <br>
 
 **Forked & Maintained by [Tabris-dev](https://github.com)**
